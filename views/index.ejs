@@ -45,8 +45,7 @@
                     <th>Trade</th>
                     <th>Company</th>
                     <th>Location</th>
-                    <th>Posting Date</th>
-                    <th>Close Date</th>
+                    <th>Apply by</th>
                     <th>Employment Type</th>
                     <th>Internship</th>
                     <th>Paid</th>
@@ -61,7 +60,6 @@
                         <td><%= job.trade %></td>
                         <td><%= job.company %></td>
                         <td><%= job.location %></td>
-                        <td><%= job.post_date %></td>
                         <td><%= job.close_date %></td>
                         <td><%= job.type %></td>
                         <td><%= job.internship ? 'Yes' : 'No' %></td>
@@ -97,7 +95,6 @@
                 null,
                 null,
                 null,
-                {render: render_clean_dt},
                 {render: render_clean_dt},
                 null,
                 null,

@@ -34,10 +34,9 @@
         <p>Job Title: <%= job.title %></p>
         <p>Company: <%= job.company %></p>
         <p>Location: <%= job.location %></p>
-        <p>Post Date: <%= job.post_date %></p>
-        <p>Close Date: <%= job.close_date %></p>
+        <p>Apply by: <%= job.close_date %></p>
         <p>Trade: <%= job.trade %></p>
-        <p>Employment Type: <%= job.type%></p>
+        <p>Employment Type: <%= job.type %></p>
         <p>Internship: <%= job.is_internship ? 'Yes' : 'No' %></p>
         <p>Paid: <%= job.is_paid ? 'Yes' : 'No' %></p>
         <% if (job.is_paid === 1) { %>

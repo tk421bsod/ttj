@@ -3,15 +3,14 @@ function formSubmit(event) {
         let title = document.getElementById('title').value.trim();
         let company = document.getElementById('company').value.trim();
         let location = document.getElementById('location').value.trim();
-        let post_date = document.getElementById('post_date').value;
         let close_date = document.getElementById('close_date').value;
         let trade = document.getElementById('trade').value;
         trade = ! (trade == "Select a trade...");
-        let type = document.querySelector('#job-type > div > input:checked');
+        let internship = document.querySelector('#internship-selection > div > input:checked');
 
         let errorElement = document.getElementById('err');
-        let validationConditions = [title, company, location, post_date, close_date, trade, type];
-        let errorMessages = ["Please enter a job title.", "Please enter a company name.", "Please enter a location.", "Please enter a posting date.", "Please enter a closing date.", "Please choose an applicable trade.", "Please choose an employment type."];
+        let validationConditions = [title, company, location, close_date, trade, internship];
+        let errorMessages = ["Please enter a job title.", "Please enter a company name.", "Please enter a location.", "Please enter an expiration date.", "Please choose an applicable trade.", "Please indicate whether this position is an internship."];
         errorElement.innerHTML = "";
         for (let i = 0; i < validationConditions.length; i++) {
             if (!validationConditions[i]) {

@@ -31,11 +31,11 @@
         </div>
     </nav>
     <div class="container-fluid w-75">
-        <h2>Add Job</h2>
+        <h1 class="mt-3">Add Job</h1>
         <p id="err" class="text-danger"></p>
         <form id="add-job-form" action="/submit-job" method="post">
             <fieldset id="job-info">
-                <legend>Basic Information</legend>
+                <legend class="h2">Basic information</legend>
                 <div class="mb-1">
                     <label class="form-label" for="title">Job Title</label>
                     <input class="form-control" type="text" id="title" name="title" maxlength="100">
@@ -49,8 +49,6 @@
                     <input class="form-control" type="text" id="location" name="location" maxlength="100">
                 </div>
                 <div class="mb-1">
-                    <label class="form-label" for="post_date">Post Date</label>
-                    <input class="form-control" type="date" id="post_date" name="post_date">
                     <label class="form-label" for="close_date">Close Date</label>
                     <input class="form-control" type="date" id="close_date" name="close_date">
                 </div>
@@ -61,14 +59,21 @@
                         <option value="Automotive">Automotive</option>
                         <option value="Carpentry">Carpentry</option>
                         <option value="Mechatronics">Mechatronics</option>
+                        <option value="Welding">Welding</option>
                     </select>
                 </div>
-                <div class="mb-1 form-check">
-                    <input class="form-check-input" type="checkbox" id="is_internship" name="is_internship">
-                    <label class="form-check-label" for="is_internship">This position is an internship</label>
-                </div>
+                <fieldset id="internship-selection">
+                    <legend>Is this position an internship?</legend>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" id="is_internship_yes" name="is_internship" value="1">
+                        <label class="form-check-label" for="is_internship_yes">Yes</label>
+                    </div>
+                    <div class="mb-1 form-check">
+                        <input class="form-check-input" type="radio" id="is_internship_no" name="is_internship" value="0">
+                        <label class="form-check-label" for="is_internship_no">No</label>
+                    </div>
             </fieldset>
-            <fieldset id="job-type">
+            <fieldset id="job-type" class="mb-2">
                 <legend>Employment Type</legend>
                 <div class="form-check">
                     <input class="form-check-input" type="radio" id="full-time" name="type" value="Full-time">
@@ -87,8 +92,8 @@
                     <label class="form-check-label" for="seasonal">Seasonal</label>
                 </div>
             </fieldset>
-            <fieldset id="additional-info">
-                <legend>Additional information</legend>
+            <fieldset id="additional-info" class="mb-2">
+                <legend class="h2">Additional information</legend>
                 <div class="form-check">
                     <input class="form-check-input" type="checkbox" id="is_paid" name="is_paid">
                     <label class="form-check-label" for="is_paid">This position is paid</label>
