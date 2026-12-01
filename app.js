@@ -1,6 +1,7 @@
 import express from 'express';
 import mysql2 from 'mysql2';
 import dotenv from 'dotenv';
+import session from 'express-session';
 
 const PORT = 3006;
 const DIRNAME = import.meta.dirname;
@@ -12,6 +13,24 @@ app.use(express.static('public'));
 app.use(express.urlencoded({ extended: true }));
 
 dotenv.config();
+
+// Store whether current user has logged in
+app.use(session({
+    secret: process.env.SESSION_SECRET,
+    resave: false,
+    saveUninitialized: false,
+    cookie: { maxAge: 1000 * 60 * 60 }
+}));
+
+// Redirect to login if not logged in
+function requireLogin(req, res, next) {
+    if (req.session.loggedIn === true) {
+        next();
+    } else {
+        res.redirect('/login');
+    }
+}
+
 const pool = mysql2.createPool({
     host: process.env.DB_HOST,
     user: process.env.DB_USER,
@@ -69,9 +88,36 @@ async function save_job(req, res) {
     }
 }
 
+// Display the login form
+app.get('/login', (req, res) => {
+    res.render('login', { error: null });
+});
+
+// Check the submitted credentials.
+app.post('/login', (req, res) => {
+    const username = req.body.username;
+    const password = req.body.password;
+
+    if (process.env.ADMIN_USER && process.env.ADMIN_PASSWORD && username === process.env.ADMIN_USER && password === process.env.ADMIN_PASSWORD) {
+        req.session.loggedIn = true;
+        res.redirect('/add-job');
+    } else {
+        res.render('login', {
+            error: 'Invalid credentials.'
+        });
+    }
+});
+
+// End the login process by destroying it
+app.get('/logout', (req, res) => {
+    req.session.destroy(() => {
+        res.redirect('/login');
+    });
+});
+
 app.get('/', get_root);
-app.get('/add-job', get_add_job);
+app.get('/add-job', requireLogin, get_add_job);
 app.get('/view-job/:job_id', get_view_job);
-app.post('/submit-job', save_job);
+app.post('/submit-job', requireLogin, save_job);
 
 app.listen(PORT, () => {console.log("Server started")});
