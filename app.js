@@ -66,6 +66,7 @@ function handle_checkbox_field(f) {
     return 0;
 }
 
+// Save a job submitted via the add_job form
 async function save_job(req, res) {
     let job = req.body;
 
@@ -108,7 +109,7 @@ app.post('/login', (req, res) => {
     }
 });
 
-// End the login process by destroying it
+// Destroy the user's session and redirect them to the login page
 app.get('/logout', (req, res) => {
     req.session.destroy(() => {
         res.redirect('/login');
