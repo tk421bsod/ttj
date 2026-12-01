@@ -5,7 +5,7 @@ function formSubmit(event) {
         let location = document.getElementById('location').value.trim();
         let current_date = new Date();
         let entered_date = (document.getElementById('close_date').value)
-        let close_date = !(document.getElementById('close_date').value) && (document.getElementById('close_date').valueAsDate < current_date);
+        let close_date = !(document.getElementById('close_date').valueAsDate < current_date);
         let trade = document.getElementById('trade').value;
         trade = ! (trade == "Select a trade...");
         let internship = document.querySelector('#internship-selection > div > input:checked');

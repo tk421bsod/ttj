@@ -76,6 +76,16 @@ async function save_job(req, res) {
         job.type = "Not specified";
     }
 
+    let fields_to_validate = [job.title, job.company, job.location, job.close_date, job.trade];
+    for (const field of fields_to_validate) {
+        if (field != undefined) {
+            if (field.length < 1024) {
+                continue;
+            }
+        }
+        res.status(400).send("<p>Your form contains errors. Please fix them and re-submit.</p>");
+    }
+
     try {
         const sql = `INSERT INTO jobs(title, company, location, close_date, trade, internship, type, is_paid, compensation, description, posting_link) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
         const params = [job.title, job.company, job.location, job.close_date, job.trade, job.is_internship, job.type, job.is_paid, job.compensation, job.description, job.posting_link];
