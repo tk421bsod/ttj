@@ -127,10 +127,10 @@ app.post('/login', (req, res) => {
     }
 });
 
-// Destroy the user's session and redirect them to the login page
+// Destroy the user's session and redirect them to the home page
 app.get('/logout', (req, res) => {
     req.session.destroy(() => {
-        res.redirect('/login');
+        res.redirect('/');
     });
 });
 
