@@ -37,24 +37,31 @@
     </nav>
     <div class="container-fluid w-75 mb-4">
         <h1>Job details</h1>
-        <h2><%= job.title %></h2>
-        <p>Company: <%= job.company %></p>
-        <p>Location: <%= job.location %></p>
-        <p>Post Date: <%= job.post_date %></p>
-        <p>Close Date: <%= job.close_date %></p>
-        <p>Trade: <%= job.trade %></p>
-        <p>Employment Type: <%= job.type%></p>
-        <p>Internship: <%= job.is_internship ? 'Yes' : 'No' %></p>
-        <p>Paid: <%= job.is_paid ? 'Yes' : 'No' %></p>
+        <h2 class="h3"><%= job.title %></h2>
+        <p><span class="fw-bold">Company:</span> <%= job.company %></p>
+        <p><span class="fw-bold">Location:</span> <%= job.location %></p>
+        <p><span class="fw-bold">Apply by:</span> <%= job.close_date %></p>
+        <p><span class="fw-bold">Trade:</span> <%= job.trade %></p>
+        <p><span class="fw-bold">Employment type:</span> <%= job.type %></p>
+        <p><span class="fw-bold">Internship:</span> <%= job.is_internship ? 'Yes' : 'No' %></p>
+        <p><span class="fw-bold">Paid:</span> <%= job.is_paid ? 'Yes' : 'No' %></p>
         <% if (job.is_paid === 1) { %>
-            <p>Compensation: <%= job.compensation %></p>
+            <p><span class="fw-bold">Compensation:</span> <%= job.compensation%></p>
         <% } %>
-        <p>Description: <%= job.description %></p>
+        <p><span class="fw-bold">Description:</span> <%= job.description %></p>
         <% if (job.posting_link) { %>
             <a href="https://<%= job.posting_link %>" target="_blank">Apply on company website</a>
         <% } else { %>
             <p>No external application link submitted.</p>
         <% } %>
+        <p class="mt-3"><span class="fw-bold">Share this job posting with this link:</span> <input class="form-control" id="permlink" type="text" readonly></p>
     </div>
+    <script>
+        function setup_permlink(event) {
+            document.getElementById("permlink").value = window.location.origin + "/view-job/<%= job.uuid %>";
+        }
+
+        window.addEventListener('load', setup_permlink);
+    </script>
 </body>
 </html>
