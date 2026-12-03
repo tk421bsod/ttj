@@ -40,8 +40,12 @@ const pool = mysql2.createPool({
 }).promise();
 
 async function get_root(req, res) {
-    let [jobs] = await pool.execute(`SELECT * FROM jobs WHERE close_date >= CURDATE() ORDER BY post_date DESC, id DESC`);
-    res.render('index', {jobs});
+    try {
+        let [jobs] = await pool.execute(`SELECT * FROM jobs WHERE close_date >= CURDATE() ORDER BY post_date DESC, id DESC`);
+        res.render('index', {jobs});
+    } catch (err) {
+        res.status(500).render('error', { header:"Sorry, this page is currently unavailable.", details:"Please try again later."});
+    }
 }
 
 function get_add_job(req, res) {
@@ -49,13 +53,17 @@ function get_add_job(req, res) {
 }
 
 async function get_view_job(req, res) {
-    const job_id = req.params.job_id;
-    let [job] = await pool.execute(`SELECT * FROM jobs WHERE uuid = ?`, [job_id]);
-    if (!job?.length) {
-        return res.status(400).render("error", { header:"Sorry, that job ID is invalid.", details:"Check the job ID and try again."});
+    try {
+        const job_id = req.params.job_id;
+        let [job] = await pool.execute(`SELECT * FROM jobs WHERE uuid = ?`, [job_id]);
+        if (!job?.length) {
+            return res.status(400).render("error", { header:"Sorry, that job ID is invalid.", details:"Check the job ID and try again."});
+        }
+        job = job[0];
+        res.render('view-job', { job });
+    } catch (err) {
+        res.status(500).render("error", { header:"Sorry, we couldn't look up your job.", details:"Please try again later."});
     }
-    job = job[0];
-    res.render('view-job', { job });
 }
 
 // Return whether a checkbox field was checked
@@ -95,7 +103,7 @@ async function save_job(req, res) {
         job.uuid = result[0].uuid;
         res.render('confirmation', { job });
     } catch (err) {
-        res.status(500).render("error", { header:"Sorry, your job couldn't be saved.", details:"Please try again later."})
+        res.status(500).render("error", { header:"Sorry, your job couldn't be saved.", details:"Please try again later."});
     }
 }
 
