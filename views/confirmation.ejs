@@ -16,7 +16,7 @@
         <p><span class="fw-bold">Job title:</span> <%= job.title %></p>
         <p><span class="fw-bold">Company:</span> <%= job.company %></p>
         <p><span class="fw-bold">Location:</span> <%= job.location %></p>
-        <p><span class="fw-bold">Apply by:</span> <%= job.close_date %></p>
+        <p><span class="fw-bold">Apply by:</span> <%= job.close_date.toLocaleDateString('en-US', { timeZone: 'UTC' }); %></p>
         <p><span class="fw-bold">Trade:</span> <%= job.trade %></p>
         <p><span class="fw-bold">Employment type:</span> <%= job.type %></p>
         <p><span class="fw-bold">Internship:</span> <%= job.is_internship ? 'Yes' : 'No' %></p>
