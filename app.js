@@ -42,14 +42,14 @@ const pool = mysql2.createPool({
 async function get_root(req, res) {
     try {
         let [jobs] = await pool.execute(`SELECT * FROM jobs WHERE close_date >= CURDATE() ORDER BY post_date DESC, id DESC`);
-        res.render('index', {jobs});
+        res.render('index', { jobs, loggedIn:req.session.loggedIn });
     } catch (err) {
         res.status(500).render('error', { header:"Sorry, this page is currently unavailable.", details:"Please try again later."});
     }
 }
 
 function get_add_job(req, res) {
-    res.sendFile(`${DIRNAME}/views/add-job.html`);
+    res.render('add-job', { loggedIn:req.session.loggedIn });
 }
 
 async function get_view_job(req, res) {
@@ -60,7 +60,7 @@ async function get_view_job(req, res) {
             return res.status(400).render("error", { header:"Sorry, that job ID is invalid.", details:"Check the job ID and try again."});
         }
         job = job[0];
-        res.render('view-job', { job });
+        res.render('view-job', { job, loggedIn:req.session.loggedIn });
     } catch (err) {
         res.status(500).render("error", { header:"Sorry, we couldn't look up your job.", details:"Please try again later."});
     }
@@ -101,7 +101,7 @@ async function save_job(req, res) {
         // Get the UUID for the new job (passed to confirmation page for future use)
         [result] = await pool.execute(`SELECT * FROM jobs WHERE id = ?`, [result.insertId]);
         job.uuid = result[0].uuid;
-        res.render('confirmation', { job });
+        res.render('confirmation', { job, loggedIn:req.session.loggedIn });
     } catch (err) {
         res.status(500).render("error", { header:"Sorry, your job couldn't be saved.", details:"Please try again later."});
     }
