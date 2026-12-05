@@ -39,6 +39,7 @@ const pool = mysql2.createPool({
     port: process.env.DB_PORT
 }).promise();
 
+// Fetch list of available jobs and render index.ejs
 async function get_root(req, res) {
     try {
         let [jobs] = await pool.execute(`SELECT * FROM jobs WHERE close_date >= CURDATE() ORDER BY post_date DESC, id DESC`);
@@ -84,6 +85,8 @@ async function save_job(req, res) {
         job.type = "Not specified";
     }
 
+    // Basic checks to prevent form spoofing (required fields must be filled in, can't contain more than 1024 characters)
+    // Any excessively large optional field will cause the INSERT to fail anyways
     let fields_to_validate = [job.title, job.company, job.location, job.close_date, job.trade];
     for (const field of fields_to_validate) {
         if (field != undefined) {
