@@ -32,13 +32,15 @@
                     <th>Internship</th>
                     <th>Paid</th>
                     <th>Compensation</th>
-                    <th></th>
+                    <th class="all" data-priority="1">Apply</th>
                 </tr>
             </thead>
             <tbody>
                 <% jobs.forEach( job => { %>
                     <tr>
-                        <td><%= job.title %></td>
+                        <td>
+                            <a href="/view-job/<%= job.uuid %>"><%= job.title %></a>
+                        </td>
                         <td><%= job.trade %></td>
                         <td><%= job.company %></td>
                         <td><%= job.location %></td>
@@ -47,7 +49,28 @@
                         <td><%= job.internship ? 'Yes' : 'No' %></td>
                         <td><%= job.is_paid ? 'Yes' : 'No' %></td>
                         <td><%= job.compensation %></td>
-                        <td><a href='/view-job/<%= job.uuid %>'>View</a></td>
+                        <td>
+                            <%
+                                let applicationUrl = '/view-job/' + job.uuid;
+
+                                if (job.posting_link) {
+                                    applicationUrl = job.posting_link.trim();
+
+                                    if (applicationUrl !== '') {
+                                        if (!applicationUrl.startsWith('https://') && !applicationUrl.startsWith('http://')) {
+                                            applicationUrl = 'https://' + applicationUrl;
+                                        }
+                                    } else {
+                                        applicationUrl = '/view-job/' + job.uuid;
+                                    }
+                                }
+                            %>
+                            <a href="<%= applicationUrl %>"
+                               class="btn btn-primary btn-sm text-nowrap"
+                               target="_blank"
+                               rel="noopener noreferrer">Apply Now</a>
+                            <a href="/view-job/<%= job.uuid %>" class="d-block mt-1">View</a>
+                        </td>
                     </tr>
                 <% }); %>
             </tbody>
@@ -65,14 +88,19 @@
         }
 
         if (type === 'display' || type === 'filter') {
-            return date.toLocaleDateString('en-US', { timeZone: 'UTC' });
+            return date.toLocaleDateString('en-US', {
+                timeZone: 'UTC',
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric'
+            });
         }
         return data;
     }
 
     new DataTable('#job-table', {
             responsive: true,
-            order: [[4, 'desc']], // order setting ensures that table will show the newest jobs first
+            order: [], // Preserve the query's newest first order on initial load
             columns: [
                 null,
                 null,
