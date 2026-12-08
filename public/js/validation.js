@@ -33,7 +33,6 @@ function formSubmit(event) {
             window.scrollTo({top:0, behavior:'smooth'});
         }
     } catch (err) {
-        console.log(err);
         event.preventDefault();
     }
 }
