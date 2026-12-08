@@ -20,6 +20,19 @@
 <body>
     <%- include('partials/navbar', { activePage:"/" }) %>
     <div class="container-fluid">
+        <div class="row mt-3 mb-3">
+            <div class="col-12 col-md-4">
+                <label for="trade-filter" class="form-label">Trade</label>
+                <select id="trade-filter" class="form-select">
+                    <option value="">All trades</option>
+
+                    <% trades.forEach(function(trade) { %>
+                        <option value="<%= trade.name %>"><%= trade.name %></option>
+                    <% }); %>
+                </select>
+            </div>
+        </div>
+
         <table id="job-table" class="display">
             <thead>
                 <tr>
@@ -98,9 +111,13 @@
         return data;
     }
 
-    new DataTable('#job-table', {
+    const jobTable = new DataTable('#job-table', {
             responsive: true,
             order: [], // Preserve the query's newest first order on initial load
+            language: {
+                emptyTable: 'No current job opportunities are available.',
+                zeroRecords: 'No jobs match your selected trade and search.'
+            },
             columns: [
                 null,
                 null,
@@ -114,6 +131,19 @@
                 null
             ]
         });
+
+    // Apply an exact match to the Trade column without reloading the page.
+    document.getElementById('trade-filter').addEventListener('change', function() {
+        const selectedTrade = this.value;
+
+        if (selectedTrade === '') {
+            jobTable.column(1).search('').draw();
+        } else {
+            jobTable.column(1).search(selectedTrade, {
+                exact: true
+            }).draw();
+        }
+    });
 </script>
 </body>
 </html>

@@ -40,12 +40,27 @@ const pool = mysql2.createPool({
 }).promise();
 
 // Fetch list of available jobs and render index.ejs
+// Load current jobs and the trade options for the home-page filter.
 async function get_root(req, res) {
     try {
-        let [jobs] = await pool.execute(`SELECT * FROM jobs WHERE close_date >= CURDATE() ORDER BY post_date DESC, id DESC`);
-        res.render('index', { jobs, loggedIn:req.session.loggedIn });
+        const [jobs] = await pool.execute(
+            'SELECT * FROM jobs WHERE close_date >= CURDATE() ORDER BY post_date DESC, id DESC'
+        );
+
+        const [trades] = await pool.execute(
+            'SELECT name FROM trades ORDER BY name'
+        );
+
+        res.render('index', {
+            jobs,
+            trades,
+            loggedIn: req.session.loggedIn
+        });
     } catch (err) {
-        res.status(500).render('error', { header:"Sorry, this page is currently unavailable.", details:"Please try again later."});
+        res.status(500).render('error', {
+            header: 'Sorry, this page is currently unavailable.',
+            details: 'Please try again later.'
+        });
     }
 }
 
