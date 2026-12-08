@@ -8,9 +8,11 @@
             <li class="nav-item">
                 <a class="nav-link<%= activePage == '/' ? ' nav-link-active' : '' %>" href="/" >All Jobs</a>
             </li>
-            <li class="nav-item">
-                <a class="nav-link<%= activePage == '/add-job' ? ' nav-link-active' : '' %>" href="/add-job">Add Job</a>
-            </li>
+            <% if (loggedIn) { %>
+                <li class="nav-item">
+                    <a class="nav-link<% if (activePage === '/add-job') { %> nav-link-active<% } %>" href="/add-job">Add Job</a>
+                </li>
+            <% } %>
             <li class="nav-item">
                 <a class="nav-link" href="https://greenriver.edu/students/academics/areas-of-interest/program-maps/trades-industrial-tech-aviation-natural-resources/index.html" target="_blank">GRC Trades Page</a>
             </li>

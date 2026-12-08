@@ -22,8 +22,10 @@ app.use(session({
     cookie: { maxAge: 1000 * 60 * 60 }
 }));
 
-// Redirect to login if not logged in
+// Prevent caching of protected pages and require an authenticated session.
 function requireLogin(req, res, next) {
+    res.set('Cache-Control', 'no-store');
+
     if (req.session.loggedIn === true) {
         next();
     } else {
@@ -40,12 +42,27 @@ const pool = mysql2.createPool({
 }).promise();
 
 // Fetch list of available jobs and render index.ejs
+// Load current jobs and the trade options for the home-page filter.
 async function get_root(req, res) {
     try {
-        let [jobs] = await pool.execute(`SELECT * FROM jobs WHERE close_date >= CURDATE() ORDER BY post_date DESC, id DESC`);
-        res.render('index', { jobs, loggedIn:req.session.loggedIn });
+        const [jobs] = await pool.execute(
+            'SELECT * FROM jobs WHERE close_date >= CURDATE() ORDER BY post_date DESC, id DESC'
+        );
+
+        const [trades] = await pool.execute(
+            'SELECT name FROM trades ORDER BY name'
+        );
+
+        res.render('index', {
+            jobs,
+            trades,
+            loggedIn: req.session.loggedIn
+        });
     } catch (err) {
-        res.status(500).render('error', { header:"Sorry, this page is currently unavailable.", details:"Please try again later."});
+        res.status(500).render('error', {
+            header: 'Sorry, this page is currently unavailable.',
+            details: 'Please try again later.'
+        });
     }
 }
 
@@ -103,10 +120,56 @@ async function save_job(req, res) {
         let [result, fields] = await pool.execute(sql, params);
         // Get the UUID for the new job (passed to confirmation page for future use)
         [result] = await pool.execute(`SELECT * FROM jobs WHERE id = ?`, [result.insertId]);
-        job.uuid = result[0].uuid;
-        res.render('confirmation', { job, loggedIn:req.session.loggedIn });
+        // Keep confirmation tied to the listing saved in this admin session.
+        req.session.confirmJobUuid = result[0].uuid;
+
+        req.session.save(function(err) {
+            if (err) {
+                return res.status(500).render('error', {
+                    header: 'Your job was saved, but confirmation is unavailable.',
+                    details: 'Check All Jobs before submitting again.'
+                });
+            }
+
+            res.redirect('/confirm');
+        });
     } catch (err) {
         res.status(500).render("error", { header:"Sorry, your job couldn't be saved.", details:"Please try again later."});
+    }
+}
+
+// Reload the saved record so refreshing confirmation cannot submit it again.
+async function get_confirm(req, res) {
+    if (!req.session.confirmJobUuid) {
+        return res.redirect('/add-job');
+    }
+
+    try {
+        const [jobs] = await pool.execute(
+            'SELECT * FROM jobs WHERE uuid = ?',
+            [req.session.confirmJobUuid]
+        );
+
+        if (jobs.length === 0) {
+            return res.status(404).render('error', {
+                header: 'Listing not found.',
+                details: 'The listing for this confirmation is unavailable.'
+            });
+        }
+
+        const job = jobs[0];
+        // The confirmation template uses the form's internship field name.
+        job.is_internship = job.internship;
+
+        res.render('confirmation', {
+            job,
+            loggedIn: req.session.loggedIn
+        });
+    } catch (err) {
+        res.status(500).render('error', {
+            header: 'Confirmation is currently unavailable.',
+            details: 'Please check All Jobs before submitting again.'
+        });
     }
 }
 
@@ -139,6 +202,7 @@ app.get('/logout', (req, res) => {
 
 app.get('/', get_root);
 app.get('/add-job', requireLogin, get_add_job);
+app.get('/confirm', requireLogin, get_confirm);
 app.get('/view-job/:job_id', get_view_job);
 app.post('/submit-job', requireLogin, save_job);
 
